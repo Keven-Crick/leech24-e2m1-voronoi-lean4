@@ -1,0 +1,10 @@
+name = "Leech24AndMoETier"
+defaultTargets = ["Leech24AndMoETier", "Leech24Companions"]
+
+[[lean_lib]]
+name = "Leech24AndMoETier"
+
+[[lean_lib]]
+name = "Leech24Companions"
+srcDir = "companions"
+roots = ["Leech24SelfDual", "Leech24Cosets", "Leech24E2M1Classes", "Leech24R0Cosets"]

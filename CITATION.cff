@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software or preprint, please cite it as below."
+title: "Leech24-E2M1-Voronoi-Lean4: Exact E2M1 Voronoi Quotients of the 24-Dimensional Leech Lattice, Basis-Free Coset Bijections, and Fixed-Route MoE Error Bounds in Lean 4"
+version: 1.0.0
+date-released: 2026-12-19
+doi: 10.5281/zenodo.25416222
+license: Apache-2.0
+repository-code: "https://github.com/Keven-Crick/leech24-e2m1-voronoi-lean4"
+authors:
+  - family-names: Crick
+    given-names: Keven
+    orcid: "https://orcid.org/0009-0005-1705-5205"
+    affiliation: "Independent Researcher"
+keywords:
+  - Lean 4
+  - Leech lattice
+  - E2M1
+  - Voronoi quantization

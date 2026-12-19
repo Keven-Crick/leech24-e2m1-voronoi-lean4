@@ -1,0 +1,316 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.90in,top=0.88in,bottom=0.90in,headheight=19pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=NavyAccent,
+  citecolor=TealAccent,
+  urlcolor=NavyAccent,
+  pdftitle={Exact E2M1 Voronoi Quotients of the 24-Dimensional Leech Lattice and Fixed-Route Mixture-of-Experts Error Bounds in Lean 4},
+  pdfauthor={Keven Crick},
+  pdfsubject={Leech Lattice, Extended Binary Golay Code, E2M1, NVFP4, Voronoi Quantization, Mixture of Experts, Lean 4}
+]{hyperref}
+\emergencystretch=2.6em
+
+\definecolor{NavyAccent}{HTML}{1B3B6F}
+\definecolor{TealAccent}{HTML}{0F766E}
+\definecolor{AmberAccent}{HTML}{B45309}
+\definecolor{CrimsonAccent}{HTML}{991B1B}
+\definecolor{SlateText}{HTML}{334155}
+\definecolor{TintBlue}{HTML}{F0F5FA}
+\definecolor{TintAmber}{HTML}{FEF7EC}
+\definecolor{RowShade}{HTML}{F8FAFC}
+
+\titleformat{\section}{\large\bfseries\color{NavyAccent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{SlateText}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt plus 3pt minus 2pt}{5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 1pt}{3.5pt plus 1pt}
+
+\captionsetup{font=small,labelfont={bf,color=NavyAccent},skip=6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{SlateText}\textit{Exact E2M1 Voronoi Quotients of the Leech Lattice and MoE Error Bounds in Lean 4}}
+\fancyhead[R]{\footnotesize\color{SlateText}Version 1.0.0 --- December 2026}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{NavyAccent!35}\leaders\hrule height \headrulewidth\hfill}}
+
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newtcolorbox{epistemicbox}[1]{
+  colback=TintAmber,
+  colframe=AmberAccent!75,
+  fonttitle=\bfseries\small,
+  title={#1},
+  left=9pt,right=9pt,top=6pt,bottom=6pt,
+  boxrule=0.6pt,arc=2pt
+}
+\newtcolorbox{scopebox}[1]{
+  colback=TintBlue,
+  colframe=NavyAccent!70,
+  fonttitle=\bfseries\small,
+  title={#1},
+  left=9pt,right=9pt,top=6pt,bottom=6pt,
+  boxrule=0.6pt,arc=2pt
+}
+
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\LeanTag}{\textsf{\scriptsize\color{NavyAccent}[Lab V1]}}
+\newcommand{\WrittenTag}{\textsf{\scriptsize\color{TealAccent}[Written Context]}}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{NavyAccent} Exact E2M1 Voronoi Quotients of the 24-Dimensional Leech Lattice\\[4pt]
+  and Fixed-Route Mixture-of-Experts Error Bounds in Lean 4}\\[11pt]
+  {\large\bfseries Keven Crick}\\[4pt]
+  {\small Independent Researcher \quad $\cdot$ \quad \texttt{kevencrick@icloud.com} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0005-1705-5205}{\texttt{0009-0005-1705-5205}}}\\[5pt]
+  {\footnotesize Version~1.0.0 \quad $\cdot$ \quad December 19, 2026 \quad $\cdot$ \quad \href{https://doi.org/10.5281/zenodo.25416222}{\texttt{doi:10.5281/zenodo.25416222}} \quad $\cdot$ \quad License: Apache-2.0 \quad $\cdot$ \quad Pure \texttt{Lean~4.37.0} (\texttt{Init} only)}\\[3pt]
+  {\footnotesize Contribution type: \textbf{Rediscovery + Extension} \quad $\cdot$ \quad Priority is unassessed}
+\end{center}
+\vspace{6pt}
+
+\begin{abstract}
+\noindent
+Finite lattice quotients $\Lambda / M\Lambda$ are central to vector quantization of neural-network weights, yet mapping Voronoi coset representatives losslessly onto hardware-native 4-bit microscaling alphabets (\texttt{E2M1}, whose integer elements are $\{0, \pm 1, \pm 2, \pm 3, \pm 4, \pm 6\}$ with a gap at $\pm 5$) imposes rigid coordinate obstructions. This paper formalizes in pure-core \texttt{Lean~4.37.0} (\texttt{Init} only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}; package \texttt{Leech24AndMoETier}: $4$ modules, $92$ public theorems [$134$ total incl.\ $42$ private], $28$ audited headline declarations; plus $4$ companion modules with $78$ further public theorems) five interlocking developments:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1.5pt,topsep=3pt]
+  \item \textbf{Extended Binary Golay Code $G_{24}$ (\texttt{Golay24.lean}) \LeanTag:} Defines the systematic $[24, 12, 8]_2$ generator matrix $[I_{12} \mid B]$ from the bordered Paley-$11$ parity block $B$, proving $B^\top = B$, $B B^\top \equiv I_{12} \pmod 2$, $4{,}096$ distinct codewords, doubly-even weights ($4 \mid \mathrm{wt}(c)$), exact self-duality ($G_{24}^\perp = G_{24}$), the kernel-checked weight enumerator $(1, 759, 2576, 759, 1)$ on the recursive counting tree over $\mathrm{Fin}\,4096$, and exact minimum nonzero Hamming weight $8$.
+  \item \textbf{Conway--Sloane Leech Lattice $L_{24} = \sqrt{8}\,\Lambda_{24}$ (\texttt{LeechLattice.lean}) \LeanTag:} Defines $L_{24} \subset \Z^{24}$ by its classical Golay congruence predicate ($m \cdot \mathbf{1} + 2c + 4z$ with $\sum v_i \equiv 4m \pmod 8$), proving $\Z$-lattice closure, even norm divisibility ($\|v\|^2 \equiv 0 \pmod{16}$), and---by a whole-lattice mathematical argument rather than finite enumeration---exact minimum nonzero squared norm $\|v\|^2 \ge 32$ ($\|v\|^2/8 \ge 4$, zero norm-$2$ roots), attained by explicit octad, cross, and odd witnesses (unimodularity $\det = 1$ is not proved in Lean).
+  \item \textbf{Scoped Five-Quotient $\Lambda_{24} \to \texttt{E2M1}^{24}$ Voronoi Table (\texttt{E2M1Dichotomy.lean}) \LeanTag:} Under the symmetric Hadamard-pair similarity $R_0$ ($R_0^\top = R_0$, $R_0^2 = 2 I_{24}$, $R_0(L_{24}) \subseteq L_{24}$), proves unconditionally over \emph{every} Voronoi coset representative that rotated $L_{24} / 2 L_{24}$ ($1.0$\,bpw nominal rate, via $\texttt{rotHalf24} = R_0 / 2$) and unrotated $L_{24} / R_0 L_{24}$ ($0.5$\,bpw nominal rate) embed losslessly into $[-4, 4]^{24} \subset \texttt{E2M1}^{24}$ with zero $\pm 5$ and zero nibble~$7$ (and every $x \in L_{24}$ admits such a Voronoi representative), paired with exact $\pm 5$ obstructions on unrotated $L_{24} / 2 L_{24}$ via $(5, 1^{23})$ and strict Voronoi interior $\pm 5$ obstructions at $1.5$\,bpw ($L_{24} / 2 R_0 L_{24}$) and $2.0$\,bpw ($L_{24} / 4 L_{24}$) in both unrotated and $R_0/2$ coordinates.
+  \item \textbf{Fixed-Route Mixed-Tier Mixture-of-Experts Bounds (\texttt{MoETier.lean}) \LeanTag:} Proves exact integer and signed-rational (\texttt{SRat}, zero floating-point) Frobenius, $\ell_1$, and squared-$\ell_2$ perturbation bounds for weighted expert mixtures partitioned into hot and cold quantization tiers, including hot-mass monotonicity, the $\rho_H \ge 3/4$ dominance bound, and a constructive $16$-expert harmonic Zipf($s = 1$) Top-$7$ witness ($1{,}868{,}724 / 2{,}436{,}559 > 3/4$). These are elementary triangle-inequality and Cauchy--Schwarz bounds over fixed routing weights and are not presented as a frontier result.
+  \item \textbf{Four Companion Modules (\texttt{companions/}) \LeanTag:} Basis-free self-duality $\Lambda^{*} = \Lambda$ of the predicate lattice (\texttt{Leech24SelfDual.lean}), bijections $L_{24} / 2 L_{24} \leftrightarrow (\mathrm{Fin}\,24 \to \mathrm{Bool})$ (\texttt{Leech24Cosets.lean}) and $L_{24} / R_0 L_{24} \leftrightarrow (\mathrm{Fin}\,12 \to \mathrm{Bool})$ (\texttt{Leech24R0Cosets.lean}), and an existential \texttt{E2M1}-exact codebook over all $L_{24}/2L_{24}$ classes (\texttt{Leech24E2M1Classes.lean}); each statement is a bijection or existence statement, not a cardinality statement.
+\end{enumerate}
+\noindent
+Independent pure-\texttt{Init} Lean~4 formalizations of the extended Golay code (King, November~2026) and of the Leech lattice predicate, basis-form unimodularity, and even/odd minimum-norm families (Endres~\cite{Endres2026latticesimd}, December~2026) appeared earlier (\S\ref{sec:related}); this package is a \textbf{Rediscovery + Extension}: the Golay and Leech facts, the norm-$2$ similarity $R_0$~\cite{Forney1988}, Voronoi codes $\Lambda/m\Lambda$~\cite{ConwaySloane1983} and the MoE bounds are known or elementary, while the \texttt{E2M1} every-coset exactness, the $\pm 5$ obstructions, the basis-free self-duality and coset bijections, and minimum squared norm~$32$ proved directly on the lattice predicate are the extension. Priority is unassessed.
+\end{abstract}
+
+\begin{epistemicbox}{Verification Status and Explicit Formalization Boundaries (Version~1.0.0)}
+\small
+\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Dual-ISA Verification Status \LeanTag:} Independently verified across both \texttt{x86\_64} and \texttt{aarch64} with official \texttt{Lean~4.37.0} ($6/6$ verification checks \texttt{PASS} on \texttt{d0bc9634\ldots}): clean builds with zero warnings, fresh kernel replay (\texttt{leanchecker -{}-fresh}), strictly standard axioms $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$ across all $92$ public theorems, byte-identical \texttt{pp.all} statement freeze across both ISAs for all $28$ headline declarations, $4/4$ probes \texttt{PASS}, and $3/3$ false specification mutants killed plus $1$ true control \texttt{PASS}.
+  \item \textbf{Companion Modules Verification Status \LeanTag:} The four modules of \S\ref{sec:companions} import the base package unmodified and were gated in two dual-ISA suites ($\texttt{Leech24SelfDual} + \texttt{Leech24Cosets} + \texttt{Leech24E2M1Classes}$ and $\texttt{Leech24SelfDual} + \texttt{Leech24Cosets} + \texttt{Leech24R0Cosets}$, each on \texttt{x86\_64} and \texttt{aarch64}): $0$ errors, $0$ warnings, standard axioms only, and identical \texttt{pp.all} output of the headline statements across both ISAs. No separate combined four-module gate was run; the release \texttt{lake build} compiles all modules together on \texttt{x86\_64}.
+  \item \textbf{Exact Scope Limits (NOT Proved in Lean):} (a)~\texttt{LeechLattice.lean} proves closure, evenness ($\|v\|^2 \equiv 0 \pmod{16}$), and $\min_{v \neq 0} \|v\|^2 = 32$; the companions prove self-duality directly on the predicate, but the bridge ``self-dual $\Leftrightarrow$ unimodular'', the determinant, the kissing number ($196{,}560$), and uniqueness of $G_{24}$ or $\Lambda_{24}$ are \textbf{NOT proved in Lean}; (b)~nominal bit-per-weight labels ($0.5, 1.0, 1.5, 2.0$\,bpw) are descriptive labels, and \textbf{coset cardinalities ($2^{12}, 2^{24}$), \texttt{Fintype.card}, index and determinant statements are NOT proved in Lean} (\texttt{Init} has no \texttt{Fintype}; bijections with $\mathrm{Fin}\,24 \to \mathrm{Bool}$ and $\mathrm{Fin}\,12 \to \mathrm{Bool}$ are proved instead), and there is no computable encoder, GPU, or runtime claim; (c)~\texttt{E2M1Dichotomy.lean} covers strictly \textbf{five named quotients and two coordinate systems} (unrotated and $R_0/2$), not arbitrary rotations or arbitrary similarity sublattices; (d)~\texttt{golay24\_weight\_enumerator} is stated on the recursive counting tree over $\mathrm{Fin}\,4096$ without a separate set-cardinality bridge lemma; (e)~all arithmetic is exact \texttt{Int}/\texttt{Nat}/\texttt{SRat} (zero IEEE~754 floating-point or GPU hardware claims); (f)~priority is \textbf{unassessed} (dated search December~19, 2026).
+\end{itemize}
+\end{epistemicbox}
+
+\section{Introduction and Background}
+\label{sec:intro}
+
+The $24$-dimensional Leech lattice $\Lambda_{24}$~\cite{Leech1967,ConwaySloane1999} achieves the unique optimal sphere-packing density in $\mathbb{R}^{24}$~\cite{CohnKumarMillerRadchenkoViazovska2017} (paralleling $E_8$ in $\mathbb{R}^8$~\cite{Viazovska2017}) and underlies high-dimensional lattice vector quantizers. When targeting hardware-native 4-bit floating-point microscaling formats such as OCP \texttt{E2M1} (\texttt{NVFP4})~\cite{Rouhani2023mx} (cf.\ our earlier \texttt{E2M1} circuit work~\cite{Crick2026iwsp}), integer lattice coordinates must avoid the non-representable gap at $\pm 5$ (and, to preserve zero-nibble-$7$ dynamic-range headroom, remain inside $[-4, 4]$).
+
+This paper documents the pure-core \texttt{Lean~4.37.0}~\cite{MouraUllrich2021} formalization \texttt{Leech24AndMoETier} ($3{,}432$ lines across $4$ library modules, $134$ theorems: $92$ public and $42$ private, $28$ audited headline declarations in \texttt{Audit.lean}), together with four companion modules (\S\ref{sec:companions}; $1{,}283$ lines, $78$ public theorems). Rather than assuming classical code or lattice properties as axioms, the development constructs the extended binary Golay code $G_{24}$ from scratch, defines $L_{24} = \sqrt{8}\,\Lambda_{24} \subset \Z^{24}$ via the Conway--Sloane congruence model~\cite{ConwaySloane1999}, proves minimum nonzero squared norm $32$ directly for the lattice predicate, establishes exact \texttt{E2M1} representability and $\pm 5$ obstructions across five named Voronoi quotients, and pairs these lattice theorems with exact fixed-route Mixture-of-Experts (MoE) mixed-tier perturbation bounds (contextualized by~\cite{Tang2024hobbit,Yi2023edgemoe,Yang2026moe}). Earlier independent pure-\texttt{Init} Lean~4 formalizations of overlapping Golay and Leech facts by King and Endres~\cite{Endres2026latticesimd} are credited explicitly in \S\ref{sec:related}. Voronoi codes $\Lambda/m\Lambda$ originate with Conway and Sloane~\cite{ConwaySloane1983}; nested-lattice Voronoi quantization of language models is the subject of NestQuant~\cite{Savkin2025nestquant} and, for the Leech lattice, of~\cite{Ouderaa2026leech,Malandrino2026unfolding,Malandrino2026tetra}; the similarity $R^2 = 2I$ is classical~\cite{Forney1988}.
+
+\section{Extended Binary Golay Code \texorpdfstring{$G_{24}$}{G24} (\texorpdfstring{\texttt{Golay24.lean}}{Golay24.lean})}
+\label{sec:golay}
+
+Define the $12 \times 12$ bordered Paley-$11$ parity block $B \in \Ftwo^{12 \times 12}$ (\texttt{golayB}) by placing quadratic residues mod~$11$ plus~$0$ ($\{0, 1, 3, 4, 5, 9\}$) in the $11 \times 11$ circulant core bordered by an all-ones row and column with $0$ on the corner, and set $G_{24} = \operatorname{rowspace}([I_{12} \mid B]) \subset \Ftwo^{24}$ (\texttt{golayBit} / \texttt{golayWordBV}).
+
+\begin{theorem}[Extended Binary Golay Code $G_{24}$ \LeanTag{}]
+\label{thm:golay}
+In \nolinkurl{Leech24AndMoETier.Golay24}:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Parity Block Orthogonality (\nolinkurl{golay24_B_symmetric_orthogonal}):} $B^\top = B$ and $B B^\top \equiv I_{12} \pmod 2$.
+  \item \textbf{Size, Doubly-Even Weights, and Self-Duality (\nolinkurl{golay24_distinct_4096}, \nolinkurl{golay24_doubly_even}, \nolinkurl{golay24_self_dual}):} $G_{24}$ contains $4{,}096$ distinct codewords, every codeword satisfies $4 \mid \mathrm{wt}(c)$, every pair of codewords has even inner product over $\Ftwo$, and $w \perp G_{24} \iff w \in G_{24}$.
+  \item \textbf{Weight Enumerator and Minimum Distance (\nolinkurl{golay24_weight_enumerator}, \nolinkurl{golay24_min_weight_eight}):} Walking all $2^{12} = 4{,}096$ XOR combinations of the $12$ generator masks in the Lean kernel (\texttt{golayEnumTree 12 0}) yields exact weight counts $(1, 759, 2576, 759, 1)$ on weights $\{0, 8, 12, 16, 24\}$ (with zero words of any other weight), and every nonzero codeword satisfies $\mathrm{wt}(c) \ge 8$ (attained at message $m = 2$).
+  \item \textbf{Half-Swap Automorphism (\nolinkurl{golay24_swapHalf_automorphism}):} Swapping coordinates $k \leftrightarrow k + 12$ preserves $G_{24}$, and \texttt{golayBit 4094} is a dodecad supported on $\{1, \dots, 12\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Identification and Counting-Tree Scope]
+By the classical uniqueness of binary $[24, 12, 8]_2$ codes \WrittenTag{}~\cite{ConwaySloane1999} (not formalized in Lean), $G_{24}$ is the extended binary Golay code up to coordinate permutation. Inside Lean, \nolinkurl{golay24_weight_enumerator} is proved directly on the recursive counting tree \texttt{golayEnumTree} using \texttt{fastPop24} (proved equal to \texttt{hammingWeight24}); no separate set-cardinality bridge lemma over $\mathrm{Fin}\,4096$ is stated, whereas \nolinkurl{golay24_min_weight_eight} is linked directly to \texttt{golayBit} via \nolinkurl{golayDirectMinWtTree_sound}.
+\end{remark}
+
+\section{The Conway--Sloane Leech Lattice \texorpdfstring{$L_{24} = \sqrt{8}\,\Lambda_{24}$}{L24} (\texorpdfstring{\texttt{LeechLattice.lean}}{LeechLattice.lean})}
+\label{sec:leech}
+
+Following Conway and Sloane~\cite{ConwaySloane1999}, define $L_{24} \subset \Z^{24}$ (\texttt{inLeech24}) as the union of two parity classes:
+\begin{align*}
+  \text{Even class } (m = 0):&\quad v = 2c + 4z,\quad c \in G_{24},\; z \in \Z^{24},\quad \sum_{i=0}^{23} v_i \equiv 0 \pmod 8, \\
+  \text{Odd class } (m = 1):&\quad v = \mathbf{1} + 2c + 4z,\quad c \in G_{24},\; z \in \Z^{24},\quad \sum_{i=0}^{23} v_i \equiv 4 \pmod 8.
+\end{align*}
+Set $\texttt{normSqInt24}(v) = \sum_{i=0}^{23} v_i^2$ and $\texttt{leechNormSq}(v) = \texttt{normSqInt24}(v) / 8$.
+
+\begin{theorem}[Lattice Closure, Evenness, and Minimum Norm $32$ \LeanTag{}]
+\label{thm:leech}
+In \nolinkurl{Leech24AndMoETier.LeechLattice}:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{$\Z$-Module Closure (\nolinkurl{leech24_closed_neg}, \nolinkurl{leech24_closed_add}, \nolinkurl{leech24_closed_sub}, \nolinkurl{leech24_closed_scale}):} $L_{24}$ is closed under negation, addition, subtraction, and integer scalar multiplication (and contains $0$).
+  \item \textbf{Even Norm Divisibility (\nolinkurl{leech24_normSq_div16}):} Every $v \in L_{24}$ satisfies $16 \mid \sum_{i=0}^{23} v_i^2$, so $\texttt{normSqInt24}(v) = 8\,\texttt{leechNormSq}(v)$ with $\texttt{leechNormSq}(v)$ even.
+  \item \textbf{Minimum Nonzero Squared Norm $32$ (\nolinkurl{leech24_min_norm_sq_32}):} Every nonzero $v \in L_{24}$ obeys $\texttt{normSqInt24}(v) \ge 32$ and $\texttt{leechNormSq}(v) \ge 4$ (hence zero norm-$2$ roots), with equality attained by explicit octad (\texttt{minVecOctad}), cross (\texttt{minVecCross}), and odd (\texttt{minVecOdd}) lattice vectors.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof architecture (whole-lattice argument, not finite enumeration)]
+Three exhaustive cases govern any nonzero $v \in L_{24}$: (i)~if $v$ is even with $c = 0$, then $v = 4z$ with $\sum z_i$ even, so at least two coordinates satisfy $|z_i| \ge 1$ (or one satisfies $|z_i| \ge 2$), giving $\|v\|^2 \ge 2 \cdot 16 = 32$; (ii)~if $v$ is even with $c \neq 0$, then by \nolinkurl{golay24_min_weight_eight} at least $8$ coordinates satisfy $v_i \equiv 2 \pmod 4$, hence $v_i^2 \ge 4$ and $\|v\|^2 \ge 8 \cdot 4 = 32$; (iii)~if $v$ is odd, all $24$ coordinates are odd so $\|v\|^2 \ge 24$, and $16 \mid \|v\|^2$ (\nolinkurl{leech24_normSq_div16}) forces $\|v\|^2 \ge 32$. Unimodularity ($\det = 1$), kissing number ($196{,}560$), and automorphism group structure are not formalized here.
+\end{proof}
+
+\section{Five-Quotient \texorpdfstring{$\Lambda_{24} \to \texttt{E2M1}^{24}$}{Leech to E2M1} Voronoi Table (\texorpdfstring{\texttt{E2M1Dichotomy.lean}}{E2M1Dichotomy.lean})}
+\label{sec:e2m1}
+
+The 4-bit OCP \texttt{E2M1} payload encodes $\{0, \pm 0.5, \pm 1, \pm 1.5, \pm 2, \pm 3, \pm 4, \pm 6\}$; in particular, every integer in $[-4, 4]$ encodes losslessly with zero magnitude-nibble~$7$ (\nolinkurl{e2m1_encode_exact_zero_nibble7}), whereas neither $+5$ nor $-5$ is representable by any 4-bit \texttt{E2M1} code (\nolinkurl{e2m1_no_five}).
+
+Define the symmetric Hadamard-pair similarity $R_0 = \texttt{pairR0\_24}$ acting on each consecutive coordinate pair $(2k, 2k+1)$ by $(x_{2k}, x_{2k+1}) \mapsto (x_{2k} + x_{2k+1},\; x_{2k} - x_{2k+1})$, and set $\texttt{rotHalf24}(x) = R_0(x) / 2$.
+
+\begin{theorem}[Every-Coset \texttt{E2M1} Exactness and $\pm 5$ Obstructions \LeanTag{}]
+\label{thm:dichotomy}
+In \nolinkurl{Leech24AndMoETier.E2M1Dichotomy}:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Similarity Invariance (\nolinkurl{pairR0_24_sq_and_normSq}, \nolinkurl{pairR0_24_inLeech24}, \nolinkurl{rotHalf24_exact_on_leech24}):} $R_0(R_0(v)) = 2v$, $\|R_0(v)\|^2 = 2\|v\|^2$, $R_0(L_{24}) \subseteq L_{24}$, and on $L_{24}$ the half-rotated map $\texttt{rotHalf24}$ produces exact integers with $R_0(\texttt{rotHalf24}(x)) = x$ and $2\|\texttt{rotHalf24}(x)\|^2 = \|x\|^2$.
+  \item \textbf{$0.5$\,bpw Unrotated Exactness (\nolinkurl{pairR0_24_contains_pm8_basis}, \nolinkurl{leech24_voronoi_R0_unrotated_exact_e2m1}):} Because $\pm 8 e_i \in R_0(L_{24})$ for every $i \in \mathrm{Fin}\,24$, every Voronoi representative of $L_{24} / R_0 L_{24}$ lies in $[-4, 4]^{24} \subset \texttt{E2M1}^{24}$ (zero $\pm 5$, zero nibble~$7$), and every $v \in L_{24}$ admits such a representative.
+  \item \textbf{Shell-$64$ Pairwise Bound and $1.0$\,bpw Rotated Every-Coset Exactness (\nolinkurl{leech24_shell64_any_pair_rot_exact_e2m1}, \nolinkurl{leech24_voronoi_2L_rot_exact_e2m1}):} For every $x \in L_{24}$ with $\|x\|^2 \le 64$ and every $u \neq v$, $(x_u \pm x_v)/2 \in [-4, 4]$ is an exact integer. Unconditionally, for \emph{every} Voronoi representative $x \in V(2 L_{24})$ (tested against $2 \cdot \texttt{pairFourVec}(\pm 4, \pm 4) \in 2 L_{24}$, forcing $|x_a \pm x_b| \le 8$), $\texttt{rotHalf24}(x) \in [-4, 4]^{24}$ reconstructs $x$ via $R_0$, encodes losslessly to zero-nibble-$7$ \texttt{E2M1}, and is centrosymmetric; moreover, every $x \in L_{24}$ admits such a Voronoi coset representative modulo $2 L_{24}$.
+  \item \textbf{Unrotated $1.0$\,bpw Obstruction (\nolinkurl{leech24_unrotated_2L_five_obstruction}):} The vector $(5, 1^{23}) \in L_{24}$ ($\|v\|^2 = 48$) has unique minimal coset representatives $\pm(5, 1^{23})$ modulo $2 L_{24}$ (proved for all $u \in L_{24}$ with $\|x - 2u\|^2 \le 48$), both containing $\pm 5 \notin \texttt{E2M1}$, whereas $\texttt{rotHalf24}(5, 1^{23}) \in [-4, 4]^{24}$.
+  \item \textbf{Higher-Rate $1.5$\,bpw and $2.0$\,bpw Obstructions (\nolinkurl{leech24_higher_rate_1p5bpw_and_2bpw_five_obstructions}):} Both unrotated $(5, 1^{23})$ ($\|v\|^2 = 48$) and rotated \texttt{rotObstructionVec80} ($\|x\|^2 = 80$, $(\texttt{rotHalf24}\,x)_3 = 5$, $\|\texttt{rotHalf24}\,x\|^2 = 40$) are strict Voronoi interior points of $2 R_0(L_{24})$ ($1.5$\,bpw nominal) and $4 L_{24}$ ($2.0$\,bpw nominal) with coordinate $5 \notin \texttt{E2M1}$, showing the $\|x\|^2 \le 64$ bound is sharp at $80$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{\LeanTag{} Scoped $\Lambda_{24} \to \texttt{E2M1}^{24}$ Voronoi representability table across the five named quotients and two coordinate systems formalized in \texttt{E2M1Dichotomy.lean}. Nominal bpw labels are descriptive; coset cardinalities and general rotations outside $\{I, R_0/2\}$ are not formalized.}
+\label{tab:quotients}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}llll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Quotient} & \textbf{Nominal Rate} & \textbf{Coordinates} & \textbf{Status} & \textbf{Exact Proved Mechanism / Witness} \\
+\midrule
+$L_{24} / R_0 L_{24}$ & $0.5$\,bpw & Unrotated ($I$) & \textbf{Exact $[-4,4]^{24}$} & $\pm 8 e_i \in R_0(L_{24})$; every coset has a zero-nibble-$7$ Voronoi rep. \\
+\rowcolor{RowShade}
+$L_{24} / 2 L_{24}$ & $1.0$\,bpw & Unrotated ($I$) & \textbf{$\pm 5$ Obstructed} & Unique minimal reps $\pm(5, 1^{23})$ ($\|v\|^2 = 48$) contain $\pm 5 \notin \texttt{E2M1}$ \\
+$L_{24} / 2 L_{24}$ & $1.0$\,bpw & Rotated ($R_0 / 2$) & \textbf{Exact $[-4,4]^{24}$} & $2 \cdot \texttt{pairFourVec}(\pm 4, \pm 4) \in 2 L_{24} \Rightarrow |x_a \pm x_b| \le 8$ on every Voronoi rep. \\
+\rowcolor{RowShade}
+$L_{24} / 2 R_0 L_{24}$ & $1.5$\,bpw & Unrotated \& $R_0/2$ & \textbf{$\pm 5$ Obstructed} & Strict Voronoi interior witnesses $(5, 1^{23})$ and \texttt{rotObstructionVec80} ($\|x\|^2 = 80$) \\
+$L_{24} / 4 L_{24}$ & $2.0$\,bpw & Unrotated \& $R_0/2$ & \textbf{$\pm 5$ Obstructed} & Strict Voronoi interior witnesses $(5, 1^{23})$ and \texttt{rotObstructionVec80} ($\|x\|^2 = 80$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Fixed-Route Mixed-Tier MoE Perturbation Bounds (\texorpdfstring{\texttt{MoETier.lean}}{MoETier.lean})}
+\label{sec:moe}
+
+Motivated by precision allocation across hot and cold experts in Mixture-of-Experts models (mixed-precision expert offloading in HOBBIT~\cite{Tang2024hobbit}, on-device expert bitwidth allocation in EdgeMoE~\cite{Yi2023edgemoe}, and the measurement study~\cite{Yang2026moe}), \texttt{MoETier.lean} formalizes exact integer and signed-rational (\texttt{SRat}) single-layer output error bounds under fixed non-negative routing weights $w_e \ge 0$ ($\hat{y} - y = \sum_e w_e (\hat{W}_e - W_e) x$).
+
+\begin{theorem}[Fixed-Route Mixed-Tier MoE Bounds \LeanTag{}]
+\label{thm:moe}
+In \nolinkurl{Leech24AndMoETier.MoETier}:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Frobenius Norm Bound (\nolinkurl{moe_frobenius_expert_sq_bound}):} $\|(\hat{W} - W) x\|_2^2 \le \|\hat{W} - W\|_F^2 \cdot \|x\|_2^2$ over exact integers via Cauchy--Schwarz.
+  \item \textbf{Mixed-Tier $\ell_1$ and $\ell_2^2$ Bounds (\nolinkurl{moe_mixed_tier_error_bound}):} For non-negative weights $w : \mathrm{Fin}\,E \to \Z$ partitioned by \texttt{isHot} with per-expert perturbation bounds $\mathrm{eps}_{\mathrm{hot}}, \mathrm{eps}_{\mathrm{cold}}$, $\|\hat{y} - y\|_1 \le W_{\mathrm{hot}}\,\mathrm{eps}_{\mathrm{hot}} + W_{\mathrm{cold}}\,\mathrm{eps}_{\mathrm{cold}}$ and $\|\hat{y} - y\|_2^2 \le (W_{\mathrm{hot}}\,\mathrm{eps}_{\mathrm{hot}} + W_{\mathrm{cold}}\,\mathrm{eps}_{\mathrm{cold}})^2$.
+  \item \textbf{Hot-Mass Monotonicity, $3/4$-Dominance, and Harmonic Zipf Witness (\nolinkurl{moe_hot_mass_monotonicity_and_0p75_bound}, \nolinkurl{zipf16_top7_exceeds_0p75}):} The rational mixed-tier error $\texttt{mixTierErrRat}(\rho, \mathrm{eps}_{\mathrm{hot}}, \mathrm{eps}_{\mathrm{cold}})$ is monotone in hot mass $\rho$, satisfies $\le (3\mathrm{eps}_{\mathrm{hot}} + \mathrm{eps}_{\mathrm{cold}})/4$ whenever $\rho \ge 3/4$, and on a $16$-expert harmonic Zipf($s = 1$) distribution the Top-$7$ mass satisfies $1{,}868{,}724 / 2{,}436{,}559 > 3/4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope of \texttt{MoETier.lean}]
+These bounds are exact, elementary triangle-inequality and Cauchy--Schwarz consequences over fixed routing weights, and are not offered as a frontier discovery (they formalize standard textbook estimates and do not model the systems of~\cite{Tang2024hobbit,Yi2023edgemoe}); router gate perturbations ($\hat{w}_e \neq w_e$), multi-layer nonlinear error propagation, and empirical runtime benchmarks are outside the formalized statements.
+\end{remark}
+
+\section{Companion Modules: Self-Duality, Coset Bijections, and an \texorpdfstring{\texttt{E2M1}}{E2M1} Codebook (\texorpdfstring{\texttt{companions/}}{companions/})}
+\label{sec:companions}
+
+The four modules in \texttt{companions/} import the base package \texttt{Leech24AndMoETier} unmodified (module dependencies: \texttt{Leech24SelfDual} $\to$ \texttt{Leech24Cosets} $\to$ \{\texttt{Leech24E2M1Classes}, \texttt{Leech24R0Cosets}\}). Throughout, $\langle\cdot,\cdot\rangle$ is the integer dot product on $\Z^{24}$, so that the lattice inner product of $\Lambda_{24}$ is $\langle\cdot,\cdot\rangle / 8$.
+
+\begin{theorem}[Basis-Free Self-Duality \LeanTag{}]
+\label{thm:selfdual}
+In \nolinkurl{Leech24SelfDual.lean}: (i)~\nolinkurl{leech24_dot_div8}: $\langle u, v\rangle \equiv 0 \pmod 8$ for all $u, v \in L_{24}$; (ii)~\nolinkurl{leech24_dual_subset}: every integer vector $y$ with $\langle y, v\rangle \equiv 0 \pmod 8$ for all $v \in L_{24}$ lies in $L_{24}$; (iii)~\nolinkurl{leech24_self_dual}: the equivalence of the two, i.e.\ $\Lambda_{24}^{*} = \Lambda_{24}$, proved directly for the predicate-defined lattice with no basis.
+\end{theorem}
+
+The standard equivalence ``self-dual $\Leftrightarrow$ unimodular'' is \emph{not} formalized, and neither is any determinant or index statement. Unimodularity of $\Lambda_{24}$ was previously checked in Lean in basis form (explicit basis of determinant $2^{36}$, Gram matrix divisible by~$8$) by Endres~\cite{Endres2026latticesimd}; Theorem~\ref{thm:selfdual} differs only in being a statement about the predicate lattice itself.
+
+\begin{theorem}[$L_{24}/2L_{24}$ as Boolean Vectors \LeanTag{}]
+\label{thm:mod2L}
+In \nolinkurl{Leech24Cosets.lean}: (i)~\nolinkurl{leech24_twoL_iff_tests}: for $x \in L_{24}$, $x \in 2 L_{24}$ if and only if $\langle x, t_l\rangle \equiv 0 \pmod{16}$ for $24$ explicit test vectors $t_l$; (ii)~\nolinkurl{leech24_mod2L_classes}: the class map $\texttt{clsL}(x)_l = (\langle x, t_l\rangle / 8) \bmod 2$ satisfies $\texttt{clsL}(u) = \texttt{clsL}(v) \iff u - v \in 2 L_{24}$ on $L_{24}$, and every $k : \mathrm{Fin}\,24 \to \mathrm{Bool}$ is attained. Hence $L_{24}/2L_{24} \leftrightarrow (\mathrm{Fin}\,24 \to \mathrm{Bool})$ is a bijection.
+\end{theorem}
+
+\begin{theorem}[$L_{24}/R_0 L_{24}$ as Boolean Vectors \LeanTag{}]
+\label{thm:modR0L}
+In \nolinkurl{Leech24R0Cosets.lean}, with $R_0 = \texttt{pairR0\_24}$ and $R_0 L_{24} = \texttt{inR0Leech24}$: (i)~\nolinkurl{leech24_R0L_iff_tests12}: $x \in R_0 L_{24}$ if and only if $12$ explicit congruences $\langle x, q_k\rangle \equiv 0 \pmod{16}$ hold, where each $q_k = R_0\,t_{s(k)}$ is the $R_0$-image of one of the test vectors above; (ii)~\nolinkurl{leech24_modR0L_classes}: the analogous class map $\texttt{clsR0}$ satisfies $\texttt{clsR0}(u) = \texttt{clsR0}(v) \iff u - v \in R_0 L_{24}$ on $L_{24}$ and is onto $\mathrm{Fin}\,12 \to \mathrm{Bool}$, i.e.\ $L_{24}/R_0 L_{24} \leftrightarrow (\mathrm{Fin}\,12 \to \mathrm{Bool})$ is a bijection.
+\end{theorem}
+
+\begin{theorem}[Existential \texttt{E2M1}-Exact Codebook over $L_{24}/2L_{24}$ \LeanTag{}]
+\label{thm:codebook}
+In \nolinkurl{Leech24E2M1Classes.lean}: (i)~\nolinkurl{leech24_every_class_e2m1_rep}: every $x \in L_{24}$ is congruent modulo $2L_{24}$ to a Voronoi vector $r$ of $2L_{24}$ with $\texttt{rotHalf24}(r) \in [-4, 4]^{24}$, encoding exactly into OCP \texttt{E2M1} with no magnitude nibble~$7$ and decoding back to $r$ through $R_0$; (ii)~\nolinkurl{leech24_e2m1_rep_codes_injective}: two such representatives with identical $24$ \texttt{E2M1} codes are equal; (iii)~\nolinkurl{leech24_mod2L_e2m1_codebook}: hence every class $k : \mathrm{Fin}\,24 \to \mathrm{Bool}$ has such a representative and representatives of different classes never share their \texttt{E2M1} codes.
+\end{theorem}
+
+\begin{remark}[Scope of the Companions]
+Theorems~\ref{thm:mod2L}--\ref{thm:codebook} are bijection or existence statements. \texttt{Init} has no \texttt{Fintype}, so no quotient type is formed and no \texttt{Fintype.card}, index, or determinant is stated. Representatives are not unique (Voronoi ties), and the codebook is not a computable encoder. Modules \texttt{Leech24E2M1Classes} and \texttt{Leech24R0Cosets} each import \texttt{Leech24Cosets} but not each other; they are covered by two dual-ISA gate suites (see the status box on the first page), not by a combined four-module gate.
+\end{remark}
+
+\section{Related Work and Prior-Art Attribution}
+\label{sec:related}
+
+Independent pure-Init Lean 4 formalizations of overlapping material appeared shortly before this work. B. P. King's e8-epiplexity-atom16 (GitHub \nolinkurl{hitmedev-ctrl/e8-epiplexity-atom16}, 28 Nov 2026; Lean 4.33.1) proves that the extended binary Golay code is a doubly even, self-dual [24, 12, 8] code with weight enumerator (1, 759, 2576, 759, 1). J. D. Endres's lattice-simd (Zenodo, \nolinkurl{doi:10.5281/zenodo.25025978}, 9 Dec 2026; v1.1.0 \nolinkurl{doi:10.5281/zenodo.25322631}; Lean 4.36.0) defines the Leech lattice as a decidable predicate via the MOG/hexacode construction, checks an explicit basis of determinant $2^{36}$ whose Gram matrix is divisible by 8, and proves minimum squared norm 32 for the even and odd vector families, with analogous Barnes--Wall BW16 results. Our Golay code and Leech lattice are constructed independently (a bordered Paley-11 generator); our minimum-norm theorem is stated for the lattice predicate itself; and the E2M1 coset-exactness and $\pm 5$ obstruction results have no counterpart in these works.
+
+\paragraph{Overlap with Endres.} We credit Endres~\cite{Endres2026latticesimd} explicitly for (a)~unimodularity in basis form (an explicit basis of determinant $2^{36}$ whose Gram matrix is divisible by $8$), and (b)~the norm-$2$ pairwise similarity $S_{24}$ together with a Hermite-normal-form index of $2^{12}$ in basis form (\texttt{leech24\_s24\_similarity\_and\_hnf}). Our \nolinkurl{pairR0_24_sq_and_normSq} and \nolinkurl{pairR0_24_inLeech24} overlap with the $S_{24}$ similarity statement, and the number $2^{12}$ attached to $L_{24}/R_0 L_{24}$ overlaps with Endres's index in basis form. What differs: \texttt{Leech24SelfDual.lean} proves $\Lambda^{*} = \Lambda$ directly on the predicate lattice without a basis; \texttt{Leech24R0Cosets.lean} proves the basis-free bijection $L_{24}/R_0 L_{24} \leftrightarrow (\mathrm{Fin}\,12 \to \mathrm{Bool})$; and \texttt{Leech24Cosets.lean} together with \texttt{Leech24E2M1Classes.lean} prove the bijection $L_{24}/2L_{24} \leftrightarrow (\mathrm{Fin}\,24 \to \mathrm{Bool})$ and the existential \texttt{E2M1}-exact codebook.
+
+\paragraph{Classical sources.} Voronoi codes $\Lambda/m\Lambda$ originate with Conway and Sloane~\cite{ConwaySloane1983}. The similarity $R$ with $R^2 = 2I$, used here as $R_0$, is classical in the binary-lattice theory of Forney~\cite{Forney1988}; its algebra here is a rediscovery. Nested-lattice Voronoi quantization of language-model matrices is the subject of NestQuant~\cite{Savkin2025nestquant} (ICML~2025).
+
+The Leech lattice has recently been used for LLM weight quantization (van der Ouderaa et al., \mbox{\nolinkurl{arXiv:2603.11021}}; Malandrino, \mbox{\nolinkurl{arXiv:2609.02652}} and \mbox{\nolinkurl{arXiv:2609.35465}}); those works are algorithmic and systems contributions, whereas this package gives machine-checked statements about the lattice and its E2M1 quantization classes. The cited versions are \texttt{arXiv:2603.11021v2}, \texttt{arXiv:2609.02652v1} and \texttt{arXiv:2609.35465v2}.
+
+Together with the fixed-route mixed-tier MoE perturbation bounds of \S\ref{sec:moe}, these \texttt{E2M1} every-coset exactness results, $\pm 5$ obstructions, and predicate-level minimum-norm theorem constitute the distinct contributions of this package (see~\cite{Endres2026latticesimd,Ouderaa2026leech,Malandrino2026unfolding,Malandrino2026tetra} for the cited records), together with the basis-free self-duality, the two coset bijections, and the \texttt{E2M1} codebook of \S\ref{sec:companions}; priority remains unassessed.
+
+On the mixture-of-experts side, hot/cold expert precision tiers are the subject of HOBBIT~\cite{Tang2024hobbit} (arXiv:2411.01433v2) and EdgeMoE~\cite{Yi2023edgemoe} (arXiv:2308.14352v2), with empirical context in~\cite{Yang2026moe} (arXiv:2612.20436). \texttt{MoETier.lean} only formalizes elementary triangle-inequality and Cauchy--Schwarz bounds over fixed routing weights; the MoE bound is not a frontier discovery.
+
+\clearpage
+\appendix
+\section{Claim-to-Artifact Traceability Map}
+\label{app:trace}
+
+\begin{table}[!htbp]
+\centering
+\caption{One-to-one traceability mapping every claim in this draft to its exact declaration in \texttt{Leech24AndMoETier} (\texttt{Audit.lean}: $28$ audited headline declarations of the base package, $92$ public theorems standard-axiom; dual-ISA \texttt{x86\_64} + \texttt{aarch64} verification $6/6$ \texttt{PASS}, $3/3$ mutants killed + control on \texttt{d0bc9634\ldots}) and in the companion modules (\texttt{companions/}: $78$ public theorems; the released \texttt{Audit.lean} prints the axioms of all $170$ public theorems).}
+\label{tab:trace}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Paper Claim} & \textbf{Status} & \textbf{Exact \texttt{Leech24AndMoETier} Declarations (\texttt{Audit.lean})} \\
+\midrule
+Thm.~\ref{thm:golay} ($G_{24}$, $7$ decls) & \LeanTag & \nolinkurl{golay24_B_symmetric_orthogonal}, \nolinkurl{golay24_distinct_4096}, \nolinkurl{golay24_doubly_even}, \nolinkurl{golay24_self_dual}, \nolinkurl{golay24_weight_enumerator}, \nolinkurl{golay24_min_weight_eight}, \nolinkurl{golay24_swapHalf_automorphism} \\
+\rowcolor{RowShade}
+Thm.~\ref{thm:leech} ($L_{24}$, $6$ decls) & \LeanTag & \nolinkurl{leech24_closed_neg}, \nolinkurl{leech24_closed_add}, \nolinkurl{leech24_closed_sub}, \nolinkurl{leech24_closed_scale}, \nolinkurl{leech24_normSq_div16}, \nolinkurl{leech24_min_norm_sq_32} \\
+Thm.~\ref{thm:dichotomy} \& Table~\ref{tab:quotients} ($11$ decls) & \LeanTag & \nolinkurl{e2m1_encode_exact_zero_nibble7}, \nolinkurl{e2m1_no_five}, \nolinkurl{pairR0_24_sq_and_normSq}, \nolinkurl{pairR0_24_inLeech24}, \nolinkurl{rotHalf24_exact_on_leech24}, \nolinkurl{pairR0_24_contains_pm8_basis}, \nolinkurl{leech24_voronoi_R0_unrotated_exact_e2m1}, \nolinkurl{leech24_shell64_any_pair_rot_exact_e2m1}, \nolinkurl{leech24_voronoi_2L_rot_exact_e2m1}, \nolinkurl{leech24_unrotated_2L_five_obstruction}, \nolinkurl{leech24_higher_rate_1p5bpw_and_2bpw_five_obstructions} \\
+\rowcolor{RowShade}
+Thm.~\ref{thm:moe} (MoE Bounds, $4$ decls) & \LeanTag & \nolinkurl{moe_frobenius_expert_sq_bound}, \nolinkurl{moe_mixed_tier_error_bound}, \nolinkurl{moe_hot_mass_monotonicity_and_0p75_bound}, \nolinkurl{zipf16_top7_exceeds_0p75} \\
+Thm.~\ref{thm:selfdual} (self-duality, $3$ decls) & \LeanTag & \nolinkurl{leech24_dot_div8}, \nolinkurl{leech24_dual_subset}, \nolinkurl{leech24_self_dual} \\
+\rowcolor{RowShade}
+Thm.~\ref{thm:mod2L} ($L/2L$, $2$ decls) & \LeanTag & \nolinkurl{leech24_twoL_iff_tests}, \nolinkurl{leech24_mod2L_classes} \\
+Thm.~\ref{thm:modR0L} ($L/R_0 L$, $2$ decls) & \LeanTag & \nolinkurl{leech24_R0L_iff_tests12}, \nolinkurl{leech24_modR0L_classes} \\
+\rowcolor{RowShade}
+Thm.~\ref{thm:codebook} (codebook, $3$ decls) & \LeanTag & \nolinkurl{leech24_every_class_e2m1_rep}, \nolinkurl{leech24_e2m1_rep_codes_injective}, \nolinkurl{leech24_mod2L_e2m1_codebook} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+{\footnotesize
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

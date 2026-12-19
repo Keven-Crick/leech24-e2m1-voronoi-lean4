@@ -1,0 +1,25 @@
+{
+  "title": "Leech24-E2M1-Voronoi-Lean4: Exact E2M1 Voronoi Quotients of the 24-Dimensional Leech Lattice, Basis-Free Coset Bijections, and Fixed-Route MoE Error Bounds in Lean 4",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Version 1.0.0. Pure-Init Lean 4.37.0 formalization (no Mathlib, no sorry, no custom axioms, no native_decide) of the extended binary Golay code G_24, the scaled Leech lattice L_24 as a predicate (closure, evenness, minimum squared norm 32), a five-quotient Voronoi table into E2M1^24 with every-coset exactness and explicit +-5 obstructions, elementary fixed-route mixture-of-experts error bounds, and four companion modules proving basis-free self-duality, bijections L/2L <-> (Fin 24 -> Bool) and L/R_0 L <-> (Fin 12 -> Bool), and an existential E2M1-exact codebook over all L/2L classes. Contribution type: Rediscovery + Extension; prior Lean work by B. P. King (Golay code) and J. D. Endres (Leech predicate, basis-form unimodularity, S24 similarity and index 2^12) is credited in the README and preprint. Not proved: kissing number 196,560, uniqueness of G_24 or the Leech lattice, cardinality or determinant statements, a computable encoder, any GPU or runtime speedup. Priority is unassessed.",
+  "creators": [
+    {
+      "name": "Crick, Keven",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-1705-5205"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "Leech lattice",
+    "extended binary Golay code",
+    "E2M1",
+    "NVFP4",
+    "Voronoi quantization",
+    "mixture of experts",
+    "formal verification"
+  ],
+  "license": "apache-2.0",
+  "access_right": "open"
+}
